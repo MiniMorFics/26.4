@@ -1,1 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Loading...</title>
+  <style>
+    body { background-color: #000; color: #55ff55; font-family: monospace; text-align: center; padding-top: 20%; }
+  </style>
+</head>
+<body>
+  <h2 id="status">Loading game files... 0%</h2>
+  <script>
+    const BASE_URL = ["https:/", "cdn.jsdelivr.net", "gh", "MiniMorFics", "26.4@main", "offline.html"].join("/");
+    const TOTAL_PARTS = 8;
 
+    (async () => {
+      try {
+        const status = document.getElementById("status");
+        const parts = [];
+        for (let i = 1; i <= TOTAL_PARTS; i++) {
+          const pct = Math.round(((i - 1) / TOTAL_PARTS) * 100);
+          status.textContent = `Loading part ${i} of ${TOTAL_PARTS} (${pct}%)...`;
+          const res = await fetch(`${BASE_URL}.part${i}`);
+          if (!res.ok) throw new Error(`HTTP ${res.status} on part ${i}`);
+          parts.push(await res.arrayBuffer());
+        }
+        status.textContent = "Starting game... 100%";
+        const fullHtml = await new Blob(parts, { type: "text/html" }).text();
+        document.open();
+        document.write(fullHtml);
+        document.close();
+      } catch (err) {
+        document.getElementById("status").textContent = "Failed to load: " + err.message;
+        console.error(err);
+      }
+    })();
+  </script>
+</body>
+</html>
